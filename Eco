@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearCents | Interactive Economics & Financial Literacy Lab</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #FAF9F6; color: #1E293B; }
+    h1, h2, .serif { font-family: 'Playfair Display', serif; }
+    .card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04); }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Top Editorial Masthead -->
+  <header class="sticky top-0 z-50 bg-[#FAF9F6]/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 rounded-full">Interactive Lab</span>
+          <span class="text-xs text-slate-500 font-medium">Economics & Behavioral Finance</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">ClearCents</h1>
+      </div>
+
+      <!-- Global Complexity Toggle -->
+      <div class="flex items-center bg-slate-200/80 p-1 rounded-xl">
+        <button id="btn-simple" onclick="setMode('simple')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
+          Plain English (Age 15)
+        </button>
+        <button id="btn-econ" onclick="setMode('econ')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+          Economist Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
+
+    <!-- Hero Banner -->
+    <section class="text-center max-w-2xl mx-auto space-y-3">
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 leading-tight">Making Economics & Smart Money Intuitive for Everyone</h2>
+      <p id="hero-desc" class="text-slate-600 text-base sm:text-lg">
+        Move the sliders, test behavioral traps on yourself, and see how everyday financial choices actually work—without textbook jargon.
+      </p>
+    </section>
+
+    <!-- CHAPTER 1: INFLATION VS COMPOUNDING -->
+    <section class="card p-6 sm:p-8 space-y-6">
+      <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Chapter 01 • Macroeconomics</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">The Invisible Tax: Inflation vs. Compounding</h2>
+        </div>
+      </div>
+
+      <p id="ch1-text" class="text-slate-600 text-sm sm:text-base leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+        <strong>Plain English:</strong> Keeping cash sitting idle in a drawer feels safe, but rising prices (inflation) quietly eat away what that money can buy. Investing lets your money earn returns on top of past returns—like a snowball rolling downhill.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <!-- Sliders -->
+        <div class="space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200/60">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>Initial Savings</span>
+              <span id="val-principal" class="text-emerald-700">₹25,000</span>
+            </div>
+            <input type="range" id="slider-principal" min="5000" max="200000" step="5000" value="25000" oninput="updateCompound()" class="w-full accent-emerald-600">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>Monthly Addition</span>
+              <span id="val-monthly" class="text-emerald-700">₹2,000/mo</span>
+            </div>
+            <input type="range" id="slider-monthly" min="0" max="15000" step="500" value="2000" oninput="updateCompound()" class="w-full accent-emerald-600">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>Time Horizon</span>
+              <span id="val-years" class="text-emerald-700">15 Years</span>
+            </div>
+            <input type="range" id="slider-years" min="5" max="30" step="1" value="15" oninput="updateCompound()" class="w-full accent-emerald-600">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>Inflation vs. Return</span>
+              <span class="text-slate-700">6% vs 11%</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Calibrated to historical Indian CPI inflation (~6%) vs. diversified index equity returns (~11%).</p>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="md:col-span-2 space-y-4">
+          <canvas id="compoundChart" height="150"></canvas>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-xs text-amber-800 font-medium">Idle Cash Purchasing Power</div>
+              <div id="res-idle" class="text-lg sm:text-xl font-bold text-amber-900 mt-0.5">₹1,60,400</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-xs text-emerald-800 font-medium">Compounded Wealth</div>
+              <div id="res-invested" class="text-lg sm:text-xl font-bold text-emerald-900 mt-0.5">₹10,41,200</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2: BEHAVIORAL ECONOMICS TRAPS -->
+    <section class="card p-6 sm:p-8 space-y-6">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Chapter 02 • Behavioral Economics</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Brain Hacks & Wallet Traps: Choice Architecture</h2>
+      </div>
+
+      <p id="ch2-text" class="text-slate-600 text-sm sm:text-base leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+        <strong>Plain English:</strong> Apps and stores don't just sell products—they design menus to nudge your brain into spending more. Click the interactive tests below to see how Decoy Pricing and Subscription Creep work.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Decoy Pricing Experiment -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900">1. The Decoy Pricing Trap</h3>
+            <button onclick="toggleDecoy()" id="decoy-toggle" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-white">Hide Decoy Option</button>
+          </div>
+          <p class="text-xs text-slate-600">Notice how adding a badly priced "Medium" option makes the "Large" look like an irresistible bargain:</p>
+          <div id="pricing-grid" class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-3 bg-white border border-slate-200 rounded-lg">
+              <div class="text-xs font-semibold text-slate-500">Small</div>
+              <div class="text-base font-bold text-slate-900 mt-1">₹149</div>
+              <div class="text-[11px] text-slate-400">250 ml</div>
+            </div>
+            <div id="decoy-card" class="p-3 bg-amber-50 border-2 border-amber-400 rounded-lg">
+              <div class="text-xs font-bold text-amber-700">Medium (Decoy)</div>
+              <div class="text-base font-bold text-slate-900 mt-1">₹239</div>
+              <div class="text-[11px] text-amber-700">350 ml</div>
+            </div>
+            <div class="p-3 bg-emerald-50 border-2 border-emerald-500 rounded-lg">
+              <div class="text-xs font-bold text-emerald-700">Large</div>
+              <div class="text-base font-bold text-slate-900 mt-1">₹249</div>
+              <div class="text-[11px] text-emerald-700">500 ml (+₹10!)</div>
+            </div>
+          </div>
+          <p id="decoy-note" class="text-xs text-slate-600 italic">With the ₹239 decoy present, 70%+ buyers pick Large instead of Small—increasing revenue by ₹100 per customer.</p>
+        </div>
+
+        <!-- Subscription Creep / Present Bias -->
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-4">
+          <h3 class="font-bold text-slate-900">2. Present Bias & Micro-Spend Creep</h3>
+          <p class="text-xs text-slate-600">Toggle small daily/monthly habits to see their 10-year compounded opportunity cost (at 11% return):</p>
+          <div class="space-y-2 text-xs">
+            <label class="flex items-center justify-between p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer">
+              <span><input type="checkbox" checked onchange="updateSubCost()" class="sub-check mr-2 accent-emerald-600" data-mo="199">Unused OTT / App Subscription (₹199/mo)</span>
+              <span class="font-semibold">₹199/mo</span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer">
+              <span><input type="checkbox" checked onchange="updateSubCost()" class="sub-check mr-2 accent-emerald-600" data-mo="1500">2x Weekly Impulse Delivery Fees (₹375/wk)</span>
+              <span class="font-semibold">₹1,500/mo</span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer">
+              <span><input type="checkbox" onchange="updateSubCost()" class="sub-check mr-2 accent-emerald-600" data-mo="900">Daily Impulse Snack / Drink (₹30/day)</span>
+              <span class="font-semibold">₹900/mo</span>
+            </label>
+          </div>
+          <div class="p-3 bg-slate-900 text-white rounded-xl flex justify-between items-center">
+            <span class="text-xs">10-Year Hidden Opportunity Cost:</span>
+            <span id="sub-total" class="text-lg font-bold text-emerald-400">₹3,68,800</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: OPPORTUNITY COST -->
+    <section class="card p-6 sm:p-8 space-y-6">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chapter 03 • Decision Theory</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">Opportunity Cost & Marginal Thinking</h2>
+      </div>
+      <p id="ch3-text" class="text-slate-600 text-sm sm:text-base leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+        <strong>Plain English:</strong> Every "yes" to one purchase is a silent "no" to something else. Economists measure the true cost of any choice by the value of the best alternative you gave up.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="text-xs font-bold text-slate-500 uppercase">Choice A</div>
+          <div class="font-bold text-slate-900 mt-1">₹6,000 Branded Sneakers</div>
+          <p class="text-xs text-slate-500 mt-1">Immediate status boost; depreciates to ₹0 in 2 years.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="text-xs font-bold text-slate-500 uppercase">Choice B</div>
+          <div class="font-bold text-slate-900 mt-1">Skill Course + Books</div>
+          <p class="text-xs text-slate-500 mt-1">Increases future earning power across your 20s.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50">
+          <div class="text-xs font-bold text-emerald-700 uppercase">Choice C (Invested)</div>
+          <div class="font-bold text-emerald-900 mt-1">₹48,370 in 20 Years</div>
+          <p class="text-xs text-emerald-700 mt-1">Real opportunity cost of spending ₹6,000 at age 16 (at 11% CAGR).</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Editorial Colophon Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+      <div>
+        <strong class="text-slate-800">ClearCents Interactive Economics Lab</strong> — Democratizing Financial Literacy & Behavioral Economics.
+      </div>
+      <div>
+        Built by an independent high school economics & data science researcher.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let currentMode = 'simple';
+    let compoundChart;
+
+    function setMode(mode) {
+      currentMode = mode;
+      const btnSimple = document.getElementById('btn-simple');
+      const btnEcon = document.getElementById('btn-econ');
+      if (mode === 'simple') {
+        btnSimple.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition";
+        btnEcon.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+        document.getElementById('ch1-text').innerHTML = "<strong>Plain English:</strong> Keeping cash sitting idle in a drawer feels safe, but rising prices (inflation) quietly eat away what that money can buy. Investing lets your money earn returns on top of past returns—like a snowball rolling downhill.";
+        document.getElementById('ch2-text').innerHTML = "<strong>Plain English:</strong> Apps and stores don't just sell products—they design menus to nudge your brain into spending more. Click the interactive tests below to see how Decoy Pricing and Subscription Creep work.";
+        document.getElementById('ch3-text').innerHTML = "<strong>Plain English:</strong> Every 'yes' to one purchase is a silent 'no' to something else. Economists measure the true cost of any choice by the value of the best alternative you gave up.";
+      } else {
+        btnEcon.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-slate-900 text-white shadow-sm transition";
+        btnSimple.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+        document.getElementById('ch1-text').innerHTML = "<strong>Economist Mode (Fisher Equation & Geometric Compounding):</strong> Real purchasing power decays at rate (1 + π)⁻ᵗ where π = 0.06, whereas nominal equity wealth compounds via FV = P(1+r)ᵗ + PMT[((1+r)ᵗ - 1)/r] at r = 0.11, illustrating the intertemporal real rate wedge.";
+        document.getElementById('ch2-text').innerHTML = "<strong>Economist Mode (Asymmetric Dominance & Hyperbolic Discounting):</strong> Choice architects violate the Independence of Irrelevant Alternatives (IIA) via asymmetrically dominated decoys, while consumers exhibit quasi-hyperbolic discounting U = u₀ + β∑δᵗuₜ (β < 1) on recurring micro-payments.";
+        document.getElementById('ch3-text').innerHTML = "<strong>Economist Mode (Constrained Optimization & Marginal Utility):</strong> Under budget constraint ∑pᵢxᵢ ≤ M, rational allocation requires equalizing marginal utility per rupee (MU₁/p₁ = MU₂/p₂), accounting for discounted future consumption streams.";
+      }
+    }
+
+    function updateCompound() {
+      const P = parseFloat(document.getElementById('slider-principal').value);
+      const PMT = parseFloat(document.getElementById('slider-monthly').value);
+      const years = parseInt(document.getElementById('slider-years').value);
+
+      document.getElementById('val-principal').innerText = '₹' + P.toLocaleString('en-IN');
+      document.getElementById('val-monthly').innerText = '₹' + PMT.toLocaleString('en-IN') + '/mo';
+      document.getElementById('val-years').innerText = years + ' Years';
+
+      const labels = [], idleData = [], invData = [];
+      const r = 0.11 / 12;
+      const inf = 0.06;
+
+      for (let y = 0; y <= years; y++) {
+        labels.push('Yr ' + y);
+        const totalNominalSaved = P + (PMT * 12 * y);
+        const realPurchasingPower = totalNominalSaved / Math.pow(1 + inf, y);
+        const months = y * 12;
+        const futureVal = P * Math.pow(1 + r, months) + (months > 0 ? PMT * ((Math.pow(1 + r, months) - 1) / r) : 0);
+        idleData.push(Math.round(realPurchasingPower));
+        invData.push(Math.round(futureVal));
+      }
+
+      document.getElementById('res-idle').innerText = '₹' + idleData[idleData.length - 1].toLocaleString('en-IN');
+      document.getElementById('res-invested').innerText = '₹' + invData[invData.length - 1].toLocaleString('en-IN');
+
+      if (compoundChart) compoundChart.destroy();
+      const ctx = document.getElementById('compoundChart').getContext('2d');
+      compoundChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Invested & Compounded (11%)', data: invData, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.3 },
+            { label: 'Idle Cash Real Value (6% Inflation)', data: idleData, borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.1)', fill: true, tension: 0.3 }
+          ]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    let decoyVisible = true;
+    function toggleDecoy() {
+      decoyVisible = !decoyVisible;
+      const card = document.getElementById('decoy-card');
+      const grid = document.getElementById('pricing-grid');
+      const btn = document.getElementById('decoy-toggle');
+      const note = document.getElementById('decoy-note');
+      if (decoyVisible) {
+        card.style.display = 'block';
+        grid.className = 'grid grid-cols-3 gap-2 text-center';
+        btn.innerText = 'Hide Decoy Option';
+        note.innerText = 'With the ₹239 decoy present, 70%+ buyers pick Large instead of Small—increasing revenue by ₹100 per customer.';
+      } else {
+        card.style.display = 'none';
+        grid.className = 'grid grid-cols-2 gap-2 text-center';
+        btn.innerText = 'Show Decoy Option';
+        note.innerText = 'Without the decoy, Large (₹249) looks expensive compared to Small (₹149)—so most buyers choose Small.';
+      }
+    }
+
+    function updateSubCost() {
+      let monthly = 0;
+      document.querySelectorAll('.sub-check:checked').forEach(cb => {
+        monthly += parseFloat(cb.dataset.mo);
+      });
+      const r = 0.11 / 12;
+      const fv = monthly * ((Math.pow(1 + r, 120) - 1) / r);
+      document.getElementById('sub-total').innerText = '₹' + Math.round(fv).toLocaleString('en-IN');
+    }
+
+    updateCompound();
+    updateSubCost();
+  </script>
+</body>
+</html>
