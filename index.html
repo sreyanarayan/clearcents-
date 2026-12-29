@@ -1,319 +1,199 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClearCents | Interactive Economics & Financial Literacy Lab</title>
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    body { font-family: 'Inter', sans-serif; background-color: #FAF9F6; color: #1E293B; }
-    h1, h2, .serif { font-family: 'Playfair Display', serif; }
-    .card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04); }
-  </style>
-</head>
-<body class="antialiased">
-
-  <!-- Top Editorial Masthead -->
-  <header class="sticky top-0 z-50 bg-[#FAF9F6]/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 rounded-full">Interactive Lab</span>
-          <span class="text-xs text-slate-500 font-medium">Economics & Behavioral Finance</span>
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">ClearCents</h1>
-      </div>
-
-      <!-- Global Complexity Toggle -->
-      <div class="flex items-center bg-slate-200/80 p-1 rounded-xl">
-        <button id="btn-simple" onclick="setMode('simple')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
-          Plain English (Age 15)
-        </button>
-        <button id="btn-econ" onclick="setMode('econ')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
-          Economist Mode
-        </button>
-      </div>
+```html
+   <article class="panel">
+    <div class="panel-top"><span class="tag">Experiment 02 · Loss aversion</span><span class="mono" style="font-size:9px;color:#849188">LOSS FRAME</span></div>
+    <h3>Would you take the bet?</h3>
+    <p>Imagine you are offered a single coin-flip gamble. There is no hidden information and the probabilities are known.</p>
+    <div class="question">50% chance to gain ₹1,000; 50% chance to lose ₹700.</div>
+    <div class="choice-row">
+     <button class="choice" data-exp="loss" data-choice="accept"><strong>Accept</strong><span>Take the gamble</span></button>
+     <button class="choice" data-exp="loss" data-choice="reject"><strong>Reject</strong><span>Keep your current position</span></button>
     </div>
-  </header>
+    <div class="feedback" id="feedback-loss" aria-live="polite"></div>
+    <div class="note">The expected value is +₹150. Whether that makes the gamble attractive depends on risk preferences and the subjective impact of gains and losses.</div>
+   </article>
 
-  <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
+   <article class="panel">
+    <div class="panel-top"><span class="tag">Experiment 03 · Anchoring</span><span class="mono" style="font-size:9px;color:#849188">ESTIMATION</span></div>
+    <h3>The first number you see</h3>
+    <p>A retailer lists a backpack with a crossed-out reference price. Consider the displayed price before estimating its fair value.</p>
+    <div class="question">The original price is shown as <strong>₹4,999</strong>. What do you think is a reasonable price today?</div>
+    <div class="slider-wrap"><div class="slider-head"><label for="anchorSlider">Your estimate</label><output id="anchorValue">₹2,500</output></div><input id="anchorSlider" type="range" min="500" max="5000" step="100" value="2500"><div class="scale"><span>₹500</span><span>₹5,000</span></div></div>
+    <button class="btn btn-gold" id="anchorReveal">Reveal the research question ↗</button>
+    <div class="feedback" id="feedback-anchor" aria-live="polite"></div>
+    <div class="note">This is a demonstration, not a controlled anchoring study: the reference price is deliberately supplied and there is no comparison group.</div>
+   </article>
 
-    <!-- Hero Banner -->
-    <section class="text-center max-w-2xl mx-auto space-y-3">
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 leading-tight">Making Economics & Smart Money Intuitive for Everyone</h2>
-      <p id="hero-desc" class="text-slate-600 text-base sm:text-lg">
-        Move the sliders, test behavioral traps on yourself, and see how everyday financial choices actually work—without textbook jargon.
-      </p>
-    </section>
-
-    <!-- CHAPTER 1: INFLATION VS COMPOUNDING -->
-    <section class="card p-6 sm:p-8 space-y-6">
-      <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Chapter 01 • Macroeconomics</span>
-          <h2 class="text-2xl font-bold text-slate-900 mt-1">The Invisible Tax: Inflation vs. Compounding</h2>
-        </div>
-      </div>
-
-      <p id="ch1-text" class="text-slate-600 text-sm sm:text-base leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-        <strong>Plain English:</strong> Keeping cash sitting idle in a drawer feels safe, but rising prices (inflation) quietly eat away what that money can buy. Investing lets your money earn returns on top of past returns—like a snowball rolling downhill.
-      </p>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-        <!-- Sliders -->
-        <div class="space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200/60">
-          <div>
-            <div class="flex justify-between text-xs font-semibold mb-1">
-              <span>Initial Savings</span>
-              <span id="val-principal" class="text-emerald-700">₹25,000</span>
-            </div>
-            <input type="range" id="slider-principal" min="5000" max="200000" step="5000" value="25000" oninput="updateCompound()" class="w-full accent-emerald-600">
-          </div>
-          <div>
-            <div class="flex justify-between text-xs font-semibold mb-1">
-              <span>Monthly Addition</span>
-              <span id="val-monthly" class="text-emerald-700">₹2,000/mo</span>
-            </div>
-            <input type="range" id="slider-monthly" min="0" max="15000" step="500" value="2000" oninput="updateCompound()" class="w-full accent-emerald-600">
-          </div>
-          <div>
-            <div class="flex justify-between text-xs font-semibold mb-1">
-              <span>Time Horizon</span>
-              <span id="val-years" class="text-emerald-700">15 Years</span>
-            </div>
-            <input type="range" id="slider-years" min="5" max="30" step="1" value="15" oninput="updateCompound()" class="w-full accent-emerald-600">
-          </div>
-          <div>
-            <div class="flex justify-between text-xs font-semibold mb-1">
-              <span>Inflation vs. Return</span>
-              <span class="text-slate-700">6% vs 11%</span>
-            </div>
-            <p class="text-[11px] text-slate-500">Calibrated to historical Indian CPI inflation (~6%) vs. diversified index equity returns (~11%).</p>
-          </div>
-        </div>
-
-        <!-- Chart -->
-        <div class="md:col-span-2 space-y-4">
-          <canvas id="compoundChart" height="150"></canvas>
-          <div class="grid grid-cols-2 gap-3 text-center">
-            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
-              <div class="text-xs text-amber-800 font-medium">Idle Cash Purchasing Power</div>
-              <div id="res-idle" class="text-lg sm:text-xl font-bold text-amber-900 mt-0.5">₹1,60,400</div>
-            </div>
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-              <div class="text-xs text-emerald-800 font-medium">Compounded Wealth</div>
-              <div id="res-invested" class="text-lg sm:text-xl font-bold text-emerald-900 mt-0.5">₹10,41,200</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CHAPTER 2: BEHAVIORAL ECONOMICS TRAPS -->
-    <section class="card p-6 sm:p-8 space-y-6">
-      <div class="border-b border-slate-100 pb-4">
-        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Chapter 02 • Behavioral Economics</span>
-        <h2 class="text-2xl font-bold text-slate-900 mt-1">Brain Hacks & Wallet Traps: Choice Architecture</h2>
-      </div>
-
-      <p id="ch2-text" class="text-slate-600 text-sm sm:text-base leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-        <strong>Plain English:</strong> Apps and stores don't just sell products—they design menus to nudge your brain into spending more. Click the interactive tests below to see how Decoy Pricing and Subscription Creep work.
-      </p>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Decoy Pricing Experiment -->
-        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-slate-900">1. The Decoy Pricing Trap</h3>
-            <button onclick="toggleDecoy()" id="decoy-toggle" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-white">Hide Decoy Option</button>
-          </div>
-          <p class="text-xs text-slate-600">Notice how adding a badly priced "Medium" option makes the "Large" look like an irresistible bargain:</p>
-          <div id="pricing-grid" class="grid grid-cols-3 gap-2 text-center">
-            <div class="p-3 bg-white border border-slate-200 rounded-lg">
-              <div class="text-xs font-semibold text-slate-500">Small</div>
-              <div class="text-base font-bold text-slate-900 mt-1">₹149</div>
-              <div class="text-[11px] text-slate-400">250 ml</div>
-            </div>
-            <div id="decoy-card" class="p-3 bg-amber-50 border-2 border-amber-400 rounded-lg">
-              <div class="text-xs font-bold text-amber-700">Medium (Decoy)</div>
-              <div class="text-base font-bold text-slate-900 mt-1">₹239</div>
-              <div class="text-[11px] text-amber-700">350 ml</div>
-            </div>
-            <div class="p-3 bg-emerald-50 border-2 border-emerald-500 rounded-lg">
-              <div class="text-xs font-bold text-emerald-700">Large</div>
-              <div class="text-base font-bold text-slate-900 mt-1">₹249</div>
-              <div class="text-[11px] text-emerald-700">500 ml (+₹10!)</div>
-            </div>
-          </div>
-          <p id="decoy-note" class="text-xs text-slate-600 italic">With the ₹239 decoy present, 70%+ buyers pick Large instead of Small—increasing revenue by ₹100 per customer.</p>
-        </div>
-
-        <!-- Subscription Creep / Present Bias -->
-        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-4">
-          <h3 class="font-bold text-slate-900">2. Present Bias & Micro-Spend Creep</h3>
-          <p class="text-xs text-slate-600">Toggle small daily/monthly habits to see their 10-year compounded opportunity cost (at 11% return):</p>
-          <div class="space-y-2 text-xs">
-            <label class="flex items-center justify-between p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer">
-              <span><input type="checkbox" checked onchange="updateSubCost()" class="sub-check mr-2 accent-emerald-600" data-mo="199">Unused OTT / App Subscription (₹199/mo)</span>
-              <span class="font-semibold">₹199/mo</span>
-            </label>
-            <label class="flex items-center justify-between p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer">
-              <span><input type="checkbox" checked onchange="updateSubCost()" class="sub-check mr-2 accent-emerald-600" data-mo="1500">2x Weekly Impulse Delivery Fees (₹375/wk)</span>
-              <span class="font-semibold">₹1,500/mo</span>
-            </label>
-            <label class="flex items-center justify-between p-2.5 bg-white rounded-lg border border-slate-200 cursor-pointer">
-              <span><input type="checkbox" onchange="updateSubCost()" class="sub-check mr-2 accent-emerald-600" data-mo="900">Daily Impulse Snack / Drink (₹30/day)</span>
-              <span class="font-semibold">₹900/mo</span>
-            </label>
-          </div>
-          <div class="p-3 bg-slate-900 text-white rounded-xl flex justify-between items-center">
-            <span class="text-xs">10-Year Hidden Opportunity Cost:</span>
-            <span id="sub-total" class="text-lg font-bold text-emerald-400">₹3,68,800</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CHAPTER 3: OPPORTUNITY COST -->
-    <section class="card p-6 sm:p-8 space-y-6">
-      <div class="border-b border-slate-100 pb-4">
-        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chapter 03 • Decision Theory</span>
-        <h2 class="text-2xl font-bold text-slate-900 mt-1">Opportunity Cost & Marginal Thinking</h2>
-      </div>
-      <p id="ch3-text" class="text-slate-600 text-sm sm:text-base leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-        <strong>Plain English:</strong> Every "yes" to one purchase is a silent "no" to something else. Economists measure the true cost of any choice by the value of the best alternative you gave up.
-      </p>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
-          <div class="text-xs font-bold text-slate-500 uppercase">Choice A</div>
-          <div class="font-bold text-slate-900 mt-1">₹6,000 Branded Sneakers</div>
-          <p class="text-xs text-slate-500 mt-1">Immediate status boost; depreciates to ₹0 in 2 years.</p>
-        </div>
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
-          <div class="text-xs font-bold text-slate-500 uppercase">Choice B</div>
-          <div class="font-bold text-slate-900 mt-1">Skill Course + Books</div>
-          <p class="text-xs text-slate-500 mt-1">Increases future earning power across your 20s.</p>
-        </div>
-        <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50">
-          <div class="text-xs font-bold text-emerald-700 uppercase">Choice C (Invested)</div>
-          <div class="font-bold text-emerald-900 mt-1">₹48,370 in 20 Years</div>
-          <p class="text-xs text-emerald-700 mt-1">Real opportunity cost of spending ₹6,000 at age 16 (at 11% CAGR).</p>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Editorial Colophon Footer -->
-  <footer class="border-t border-slate-200 bg-white mt-12">
-    <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
-      <div>
-        <strong class="text-slate-800">ClearCents Interactive Economics Lab</strong> — Democratizing Financial Literacy & Behavioral Economics.
-      </div>
-      <div>
-        Built by an independent high school economics & data science researcher.
-      </div>
+   <article class="panel">
+    <div class="panel-top"><span class="tag">Experiment 04 · Present bias</span><span class="mono" style="font-size:9px;color:#849188">INTERTEMPORAL CHOICE</span></div>
+    <h3>Now, or more later?</h3>
+    <p>Choose between a smaller reward sooner and a larger reward later. Assume both are guaranteed.</p>
+    <div class="question">Which would you prefer?</div>
+    <div class="choice-row">
+     <button class="choice" data-exp="present" data-choice="now"><strong>₹1,000</strong><span>Available today</span></button>
+     <button class="choice" data-exp="present" data-choice="later"><strong>₹1,200</strong><span>Available in 30 days</span></button>
     </div>
-  </footer>
+    <div class="feedback" id="feedback-present" aria-live="polite"></div>
+    <div class="note">The choice involves an implicit trade-off between immediacy and a 20% higher delayed reward. Real decisions may also involve trust, liquidity and uncertainty.</div>
+   </article>
+  </div>
+ </div>
+</section>
 
-  <script>
-    let currentMode = 'simple';
-    let compoundChart;
+<section class="model-section" id="models">
+ <div class="wrap">
+  <div class="section-heading">
+   <div class="section-index">02 / THEORY & MODELS</div>
+   <div><div class="section-kicker">From intuition to formalisation</div><h2>What the models help us explain.</h2><p>Behavioural economics does not replace economic reasoning. It extends it by modelling reference points, perceived probabilities, limited attention and the timing of rewards.</p></div>
+  </div>
+  <div class="model-grid">
+   <article class="model-card">
+    <div class="tag">Model A · Prospect theory</div>
+    <h3>Value is reference-dependent.</h3>
+    <p>In prospect theory, outcomes are evaluated as gains or losses relative to a reference point rather than only by final wealth. The value function is commonly represented as concave for gains, convex for losses and steeper in the loss domain.</p>
+    <div class="formula">v(x) = x<sup>α</sup> &nbsp; if x ≥ 0<br>v(x) = −λ(−x)<sup>β</sup> &nbsp; if x &lt; 0</div>
+    <p>Here, α and β capture curvature; λ represents loss aversion in the model. A λ greater than one means losses have greater absolute impact than equivalent gains within the model.</p>
+    <div class="chart-box">
+     <div class="chart-title">Conceptual value function · illustrative parameters</div>
+     <svg viewBox="0 0 480 250" role="img" aria-label="Conceptual prospect theory value function, steeper for losses than gains">
+      <line x1="24" y1="125" x2="455" y2="125" stroke="#9aa69d" stroke-width="1"/>
+      <line x1="240" y1="18" x2="240" y2="228" stroke="#9aa69d" stroke-width="1"/>
+      <path d="M45 222 C105 190 165 151 240 125 C295 100 355 65 430 40" fill="none" stroke="#a95643" stroke-width="3"/>
+      <path d="M240 125 C285 110 345 82 430 40" fill="none" stroke="#8da28f" stroke-width="3" stroke-dasharray="5 4"/>
+      <text x="35" y="242" fill="#607067" font-size="10">LOSSES</text><text x="390" y="242" fill="#607067" font-size="10">GAINS</text>
+      <text x="249" y="140" fill="#607067" font-size="10">REFERENCE</text>
+      <text x="22" y="18" fill="#607067" font-size="10">SUBJECTIVE VALUE</text>
+     </svg>
+     <div class="chart-legend"><span><i class="dot"></i>Value function (schematic)</span><span><i class="dot2 dot"></i>Reference axis</span></div>
+    </div>
+    <p class="model-note">Schematic only; not fitted to experimental observations. The curve communicates the shape of the theory, not an empirical estimate.</p>
+   </article>
+   <article class="model-card">
+    <div class="tag">Model B · Exponential discounting</div>
+    <h3>The future has a present value.</h3>
+    <p>Intertemporal choice can be modelled by discounting future rewards. Under exponential discounting, value falls at a constant proportional rate over time.</p>
+    <div class="formula">PV = FV / (1 + r)<sup>t</sup></div>
+    <p>PV is present value, FV is the future amount, r is the discount rate per period and t is the number of periods. Present bias arises when preferences display stronger discounting over the near term than a constant-rate model predicts.</p>
+    <div class="slider-wrap">
+     <div class="slider-head"><label for="discountRate">Annual discount rate</label><output id="rateValue">8%</output></div>
+     <input type="range" id="discountRate" min="0" max="30" step="1" value="8">
+     <div class="scale"><span>0%</span><span>30%</span></div>
+    </div>
+    <div class="slider-wrap">
+     <div class="slider-head"><label for="futureAmount">Future reward in one year</label><output id="futureValue">₹1,200</output></div>
+     <input type="range" id="futureAmount" min="500" max="5000" step="100" value="1200">
+     <div class="scale"><span>₹500</span><span>₹5,000</span></div>
+    </div>
+    <div class="result-strip">
+     <div class="result"><small>Present value</small><b id="presentValue">₹1,111</b></div>
+     <div class="result"><small>Discount applied</small><b id="discountApplied">₹89</b></div>
+    </div>
+    <p class="model-note">Illustrative calculation using a single annual period. The chosen rate is a modelling input, not a recommended personal discount rate.</p>
+   </article>
+  </div>
+ </div>
+</section>
 
-    function setMode(mode) {
-      currentMode = mode;
-      const btnSimple = document.getElementById('btn-simple');
-      const btnEcon = document.getElementById('btn-econ');
-      if (mode === 'simple') {
-        btnSimple.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition";
-        btnEcon.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
-        document.getElementById('ch1-text').innerHTML = "<strong>Plain English:</strong> Keeping cash sitting idle in a drawer feels safe, but rising prices (inflation) quietly eat away what that money can buy. Investing lets your money earn returns on top of past returns—like a snowball rolling downhill.";
-        document.getElementById('ch2-text').innerHTML = "<strong>Plain English:</strong> Apps and stores don't just sell products—they design menus to nudge your brain into spending more. Click the interactive tests below to see how Decoy Pricing and Subscription Creep work.";
-        document.getElementById('ch3-text').innerHTML = "<strong>Plain English:</strong> Every 'yes' to one purchase is a silent 'no' to something else. Economists measure the true cost of any choice by the value of the best alternative you gave up.";
-      } else {
-        btnEcon.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-slate-900 text-white shadow-sm transition";
-        btnSimple.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
-        document.getElementById('ch1-text').innerHTML = "<strong>Economist Mode (Fisher Equation & Geometric Compounding):</strong> Real purchasing power decays at rate (1 + π)⁻ᵗ where π = 0.06, whereas nominal equity wealth compounds via FV = P(1+r)ᵗ + PMT[((1+r)ᵗ - 1)/r] at r = 0.11, illustrating the intertemporal real rate wedge.";
-        document.getElementById('ch2-text').innerHTML = "<strong>Economist Mode (Asymmetric Dominance & Hyperbolic Discounting):</strong> Choice architects violate the Independence of Irrelevant Alternatives (IIA) via asymmetrically dominated decoys, while consumers exhibit quasi-hyperbolic discounting U = u₀ + β∑δᵗuₜ (β < 1) on recurring micro-payments.";
-        document.getElementById('ch3-text').innerHTML = "<strong>Economist Mode (Constrained Optimization & Marginal Utility):</strong> Under budget constraint ∑pᵢxᵢ ≤ M, rational allocation requires equalizing marginal utility per rupee (MU₁/p₁ = MU₂/p₂), accounting for discounted future consumption streams.";
-      }
-    }
+<section class="research" id="research">
+ <div class="wrap">
+  <div class="section-heading">
+   <div class="section-index">03 / RESEARCH AGENDA</div>
+   <div><div class="section-kicker">Questions worth investigating</div><h2>From everyday observation to testable questions.</h2><p>These are proposed research directions, not completed studies. Each can be developed into a project with a defined sample, pre-specified hypotheses, transparent measures and an honest account of limitations.</p></div>
+  </div>
+  <div class="research-list">
+   <article class="research-item"><div class="research-num">R—01</div><div><h3>Does price framing alter perceived value?</h3><p>Test whether a discount framed as a percentage, an absolute rupee saving or a crossed-out reference price changes willingness to pay. A between-subjects design could isolate the effect of presentation while holding the final price constant.</p></div><div class="research-meta">FRAMING EFFECTS<br>EXPERIMENTAL DESIGN<br>WILLINGNESS TO PAY</div></article>
+   <article class="research-item"><div class="research-num">R—02</div><div><h3>Are small recurring costs psychologically underestimated?</h3><p>Examine whether participants estimate monthly and annual spending differently when identical costs are presented as daily, weekly or yearly amounts. Compare estimates with calculated totals and investigate numeracy as a possible moderator.</p></div><div class="research-meta">MENTAL ACCOUNTING<br>NUMERACY<br>ESTIMATION BIAS</div></article>
+   <article class="research-item"><div class="research-num">R—03</div><div><h3>Does financial knowledge predict patience?</h3><p>Explore the relationship between basic financial knowledge and intertemporal preferences. Distinguish knowledge from liquidity constraints, income expectations and trust — factors that can also shape delayed-reward choices.</p></div><div class="research-meta">PRESENT BIAS<br>FINANCIAL LITERACY<br>CORRELATIONAL ANALYSIS</div></article>
+  </div>
+  <div class="callout"><strong>Research integrity:</strong> A survey can identify patterns in a sample, but it cannot automatically establish causation or represent an entire population. Any future ClearCents study should report sample size, recruitment method, question wording, exclusions, analysis choices and limitations.</div>
+ </div>
+</section>
 
-    function updateCompound() {
-      const P = parseFloat(document.getElementById('slider-principal').value);
-      const PMT = parseFloat(document.getElementById('slider-monthly').value);
-      const years = parseInt(document.getElementById('slider-years').value);
+<section class="reading" id="reading">
+ <div class="wrap">
+  <div class="section-heading">
+   <div class="section-index">04 / READING ROOM</div>
+   <div><div class="section-kicker">Intellectual foundations</div><h2>Research that shaped the field.</h2><p>Selected foundational works that provide the theoretical basis for the concepts explored in this lab. Links lead to publisher or scholarly records where available.</p></div>
+  </div>
+  <div class="reading-grid">
+   <article class="reading-card"><div class="author">Kahneman & Tversky · 1979</div><h3>Prospect Theory: An Analysis of Decision under Risk</h3><p>The foundational account of reference-dependent evaluation, loss aversion and probability weighting.</p><a href="https://doi.org/10.2307/1914185" target="_blank" rel="noopener">Read scholarly record ↗</a></article>
+   <article class="reading-card"><div class="author">Tversky & Kahneman · 1974</div><h3>Judgment under Uncertainty: Heuristics and Biases</h3><p>Explains how people use mental shortcuts, including anchoring and adjustment, when making judgments under uncertainty.</p><a href="https://doi.org/10.1126/science.185.4157.1124" target="_blank" rel="noopener">Read scholarly record ↗</a></article>
+   <article class="reading-card"><div class="author">Thaler · 1985</div><h3>Mental Accounting and Consumer Choice</h3><p>Examines how people categorise and evaluate money in ways that depart from fungibility.</p><a href="https://doi.org/10.1287/mksc.4.3.199" target="_blank" rel="noopener">Read scholarly record ↗</a></article>
+   <article class="reading-card"><div class="author">Laibson · 1997</div><h3>Golden Eggs and Hyperbolic Discounting</h3><p>Develops a model of present-biased preferences and the challenge of self-control over time.</p><a href="https://doi.org/10.1162/003355397555253" target="_blank" rel="noopener">Read scholarly record ↗</a></article>
+   <article class="reading-card"><div class="author">Thaler & Sunstein · 2008</div><h3>Nudge: Improving Decisions About Health, Wealth, and Happiness</h3><p>Introduces choice architecture and explores how the presentation of options can influence decisions.</p><a href="https://www.penguinrandomhouse.com/books/296178/nudge-by-richard-h-thaler-and-cass-r-sunstein/" target="_blank" rel="noopener">Publisher page ↗</a></article>
+   <article class="reading-card"><div class="author">Samuelson · 1937</div><h3>A Note on Measurement of Utility</h3><p>An early formal treatment of discounted utility that provides a benchmark for analysing choices over time.</p><a href="https://doi.org/10.2307/1905385" target="_blank" rel="noopener">Read scholarly record ↗</a></article>
+  </div>
+ </div>
+</section>
 
-      document.getElementById('val-principal').innerText = '₹' + P.toLocaleString('en-IN');
-      document.getElementById('val-monthly').innerText = '₹' + PMT.toLocaleString('en-IN') + '/mo';
-      document.getElementById('val-years').innerText = years + ' Years';
+<section class="section" id="methodology">
+ <div class="wrap">
+  <div class="section-heading">
+   <div class="section-index">05 / METHOD & LIMITS</div>
+   <div><div class="section-kicker">How to read this lab</div><h2>Curiosity is the beginning. Evidence is the standard.</h2><p>ClearCents is an independent student-led educational and research initiative. It aims to make economic reasoning accessible without overstating what a demonstration or small sample can prove.</p></div>
+  </div>
+  <div class="method-grid">
+   <div><h3>How an investigation should work</h3><ul><li>Start with a precise research question and a theory-based rationale.</li><li>Define the target population, recruitment method and sample size.</li><li>Write hypotheses and identify the variables before analysing results.</li><li>Use appropriate descriptive statistics and, where justified, inferential tests.</li><li>Report effect sizes, uncertainty and limitations — not just headline percentages.</li><li>Provide sources, question wording and reproducible calculations where possible.</li></ul></div>
+   <div><h3>What this website does — and does not — claim</h3><p>The interactive activities are educational demonstrations. They are not validated psychometric tests, financial recommendations or substitutes for controlled research.</p><p>The diagrams are conceptual. The calculators use explicitly stated assumptions. No visitor response is stored or transmitted by this static website.</p><p>Behavioural effects are context-dependent. A result observed in one sample, product category or cultural setting should not be generalised automatically to another.</p></div>
+  </div>
+ </div>
+</section>
+</main>
 
-      const labels = [], idleData = [], invData = [];
-      const r = 0.11 / 12;
-      const inf = 0.06;
-
-      for (let y = 0; y <= years; y++) {
-        labels.push('Yr ' + y);
-        const totalNominalSaved = P + (PMT * 12 * y);
-        const realPurchasingPower = totalNominalSaved / Math.pow(1 + inf, y);
-        const months = y * 12;
-        const futureVal = P * Math.pow(1 + r, months) + (months > 0 ? PMT * ((Math.pow(1 + r, months) - 1) / r) : 0);
-        idleData.push(Math.round(realPurchasingPower));
-        invData.push(Math.round(futureVal));
-      }
-
-      document.getElementById('res-idle').innerText = '₹' + idleData[idleData.length - 1].toLocaleString('en-IN');
-      document.getElementById('res-invested').innerText = '₹' + invData[invData.length - 1].toLocaleString('en-IN');
-
-      if (compoundChart) compoundChart.destroy();
-      const ctx = document.getElementById('compoundChart').getContext('2d');
-      compoundChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: labels,
-          datasets: [
-            { label: 'Invested & Compounded (11%)', data: invData, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.3 },
-            { label: 'Idle Cash Real Value (6% Inflation)', data: idleData, borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.1)', fill: true, tension: 0.3 }
-          ]
-        },
-        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
-      });
-    }
-
-    let decoyVisible = true;
-    function toggleDecoy() {
-      decoyVisible = !decoyVisible;
-      const card = document.getElementById('decoy-card');
-      const grid = document.getElementById('pricing-grid');
-      const btn = document.getElementById('decoy-toggle');
-      const note = document.getElementById('decoy-note');
-      if (decoyVisible) {
-        card.style.display = 'block';
-        grid.className = 'grid grid-cols-3 gap-2 text-center';
-        btn.innerText = 'Hide Decoy Option';
-        note.innerText = 'With the ₹239 decoy present, 70%+ buyers pick Large instead of Small—increasing revenue by ₹100 per customer.';
-      } else {
-        card.style.display = 'none';
-        grid.className = 'grid grid-cols-2 gap-2 text-center';
-        btn.innerText = 'Show Decoy Option';
-        note.innerText = 'Without the decoy, Large (₹249) looks expensive compared to Small (₹149)—so most buyers choose Small.';
-      }
-    }
-
-    function updateSubCost() {
-      let monthly = 0;
-      document.querySelectorAll('.sub-check:checked').forEach(cb => {
-        monthly += parseFloat(cb.dataset.mo);
-      });
-      const r = 0.11 / 12;
-      const fv = monthly * ((Math.pow(1 + r, 120) - 1) / r);
-      document.getElementById('sub-total').innerText = '₹' + Math.round(fv).toLocaleString('en-IN');
-    }
-
-    updateCompound();
-    updateSubCost();
-  </script>
+<footer>
+ <div class="wrap">
+  <div class="footer-grid">
+   <div><h2>ClearCents.</h2><div class="eyebrow">Economics × Behaviour × Data</div><p>An independent student-led initiative exploring the economics of everyday decisions through behavioural theory, interactive demonstrations and evidence-led research.</p></div>
+   <div class="footer-links"><a href="#framework">The premise</a><a href="#experiments">Interactive lab</a><a href="#models">Economic models</a><a href="#research">Research agenda</a><a href="#reading">Reading room</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 CLEARCENTS · STUDENT-LED RESEARCH INITIATIVE</span><span>BUILT TO QUESTION, NOT JUST EXPLAIN.</span></div>
+ </div>
+</footer>
+<script>
+const explanations = {
+ certainty: {
+  sure: ["You selected certainty.", "This is consistent with the certainty effect: a guaranteed outcome can feel disproportionately attractive compared with a risky option of equal expected monetary value. One choice cannot establish a behavioural trait."],
+  gamble: ["You selected the 90% lottery.", "You prioritised the same expected monetary value but accepted uncertainty. Prospect theory predicts that probability weighting and context can influence how people evaluate such options."]
+ },
+ loss: {
+  accept: ["You accepted the gamble.", "The expected monetary value is positive: (0.5 × ₹1,000) − (0.5 × ₹700) = ₹150. A positive expected value does not make a gamble universally desirable; wealth, risk tolerance and the subjective value of losses matter."],
+  reject: ["You rejected the gamble.", "Rejecting a positive-expected-value gamble may reflect risk aversion or the greater subjective weight assigned to a possible loss. It is not automatically irrational: expected value is not the same as expected utility."]
+ },
+ present: {
+  now: ["You chose the immediate reward.", "This may be consistent with present bias: immediate outcomes can receive disproportionate weight. But liquidity needs, uncertainty about the future and trust in the offer are alternative explanations."],
+  later: ["You chose the delayed reward.", "You accepted a 30-day delay for a 20% higher nominal reward. This is consistent with patience in this scenario, but one response does not measure a stable discount rate."]
+ }
+};
+document.querySelectorAll(".choice").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const exp=button.dataset.exp,choice=button.dataset.choice;
+  document.querySelectorAll(`.choice[data-exp="${exp}"]`).forEach(b=>b.classList.remove("selected"));
+  button.classList.add("selected");
+  const f=document.getElementById("feedback-"+exp);
+  const [title,body]=explanations[exp][choice];
+  f.innerHTML="<strong>"+title+"</strong>"+body;
+  f.classList.add("show");
+ });
+});
+const anchorSlider=document.getElementById("anchorSlider");
+const anchorValue=document.getElementById("anchorValue");
+anchorSlider.addEventListener("input",()=>anchorValue.textContent="₹"+Number(anchorSlider.value).toLocaleString("en-IN"));
+document.getElementById("anchorReveal").addEventListener("click",()=>{
+ const estimate=Number(anchorSlider.value);
+ const f=document.getElementById("feedback-anchor");
+ f.innerHTML="<strong>Your estimate: ₹"+estimate.toLocaleString("en-IN")+".</strong>The research question is whether the arbitrary reference price of ₹4,999 shifted your estimate upward. To test anchoring properly, researchers would randomly assign participants to different reference-price conditions, keep the product description constant and compare estimates between groups. A single visitor's estimate cannot reveal the causal effect.";
+ f.classList.add("show");
+});
+const rate=document.getElementById("discountRate"),future=document.getElementById("futureAmount");
+function updatePV(){
+ const r=Number(rate.value)/100,fv=Number(future.value),pv=fv/(1+r);
+ document.getElementById("rateValue").textContent=rate.value+"%";
+ document.getElementById("futureValue").textContent="₹"+fv.toLocaleString("en-IN");
+ document.getElementById("presentValue").textContent="₹"+Math.round(pv).toLocaleString("en-IN");
+ document.getElementById("discountApplied").textContent="₹"+Math.round(fv-pv).toLocaleString("en-IN");
+}
+rate.addEventListener("input",updatePV);future.addEventListener("input",updatePV);updatePV();
+document.getElementById("menuToggle").addEventListener("click",()=>document.getElementById("navLinks").classList.toggle("open"));
+document.querySelectorAll("#navLinks a").forEach(a=>a.addEventListener("click",()=>document.getElementById("navLinks").classList.remove("open")));
+</script>
 </body>
 </html>
